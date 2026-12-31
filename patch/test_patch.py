@@ -212,45 +212,8 @@ def t_boot(seed):
         logs.append((c.wlog, c.pc, bytes(c.iram)))
     eq(logs[0] == logs[1], True, "boot differs"); return f"{len(logs[0][0])} identical writes"
 
-def fwupd_write(mem, buf):
-    """Replica of fu_fresco_pd_device_write_firmware (fwupd 2.0.20); mem = chip 0x2000-0x67FF.
-    Assumes every write succeeds, which is NOT true on the real chip (see analysis/NOTES.md)."""
-    rd = lambda a: mem[a]; log = []
-    def st(a, v):
-        if mem[a] != v: mem[a] = v; log.append((a, v, dict(b=(mem[0x64C5 + k] for k in ())), bytes(mem[0x6420:0x6500])))
-    begin = 0x6420; s0, s1 = buf[0x4000], buf[0x4001]
-    for i in range(0, 0x400, 3):
-        c = [rd(begin + i + j) for j in range(3)]
-        if c[:2] == [s0, s1]: begin = 0x6420 + i; break
-        if c == [0, 0, 0]: break
-    for i in range(begin + 3, begin + 0x400, 3):
-        c = [rd(i + j) for j in range(3)]
-        if c[0] == 0x74 and c[1] == 6 and c[2] != 0x22: st(i + 2, 0x22)
-        elif c[0] == 0x6C and c[1] == 0 and c[2] != 1: st(i + 2, 1)
-        elif c[0] == 0 and c[1] == 0 and c[2]: break
-    for i in range(0x4000): st(0x2000 + i, buf[i])
-    for i in range(6):
-        for o in (0, 0x10, 0x20): st(0x6600 + o + i, buf[0x4200 + o + i])
-    st(0x6630, buf[0x4230])
-    for i in range(0x1E0): st(begin + i, buf[0x4020 + i])
-    return begin, log
-
-def t_fwupd_write():
-    tomem = lambda img: {**{0x2000 + i: img[i] for i in range(0x4000)}, **{0x6400 + i: (img[0x4000 + i] if i < 0x400 else 0) for i in range(0x900)}}
-    class M(dict):
-        def __getitem__(s, k): return bytes(s.get(i, 0) for i in range(k.start, k.stop)) if isinstance(k, slice) else s.get(k, 0)
-    m = M(tomem(STOCK)); r = []
-    for name, want in (("cm418-sw2.fwupd.bin", NEW), ("cm418-stock.fwupd.bin", STOCK)):
-        begin, log = fwupd_write(m, (H / "out" / name).read_bytes()); eq(begin, 0x6420)
-        eq(m[0x2000:0x6000] + m[0x6400:0x6800] == want, True, name)
-        code = [t for a, _, _, t in log if a < 0x6000]
-        for t in code:          # while the code is written the CPU stays off across a reboot
-            cpu = [t[i + 2] for i in range(0, len(t) - 2, 3) if t[i:i + 2] == b"\x6c\x00"]; eq(cpu, [1, 1], "safe boot")
-        r.append(f"{name}: {len(log)} bytes written")
-    return r
-
 TESTS = {"full_sequence": t_full_sequence, "other_requests": t_other_requests, "chargers": t_chargers,
-         "unknown_commands": t_unknown_commands, "fwupd_write": t_fwupd_write,
+         "unknown_commands": t_unknown_commands,
          "sink_attach": t_sink_attach, 
          **{f"sink_other_hosts_{'with' if c else 'without'}_charger_{r}": functools.partial(t_sink_other_hosts, c, r) for c in (True, False) for r in (3, 4, 12, 16)},
          **{f"other_hosts_{i}": functools.partial(t_other_hosts, i) for i in range(4)},

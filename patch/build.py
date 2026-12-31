@@ -5,9 +5,6 @@ the hub. Accepts only the exact stock firmware version it was written for.
 Output in patch/out/:
   cm418-sw2.img          expected memory after patching (same format as the dump);
                          write_hub.sh installs this one
-  cm418-sw2.fwupd.bin    fwupd container format, used only by the tests
-  cm418-stock.fwupd.bin  same, for the stock firmware
-DO NOT install the .fwupd.bin files with fwupd: it drops writes on this chip.
 """
 import hashlib, pathlib, shutil, subprocess, sys, tempfile
 
@@ -83,25 +80,12 @@ def build(stock):
     return bytes(out)
 
 
-def to_fwupd(img):
-    """fwupd looks for the first two bytes of block 0x4000 in the boot table
-    (chip 0x6420): with 74 06 it finds it at once and rewrites it unchanged."""
-    b = bytearray(img)
-    if b[0x4020:0x4022] != b"\x74\x06" or b[0x1001] != 0x63:
-        sys.exit("unexpected configuration")
-    b[0x4000:0x4002] = b"\x74\x06"
-    return bytes(b)
-
-
 def main():
     stock = STOCK.read_bytes()
     img = build(stock)
     out = HERE / "out"
-    for name, data in (("cm418-sw2.img", img),
-                       ("cm418-sw2.fwupd.bin", to_fwupd(img)),
-                       ("cm418-stock.fwupd.bin", to_fwupd(stock))):
-        (out / name).write_bytes(data)
-        print(f"{name:24} {sha(data)}")
+    (out / "cm418-sw2.img").write_bytes(img)
+    print("cm418-sw2.img", sha(img))
     diff = [i for i in range(SIZE) if img[i] != stock[i]]
     print("bytes changed:", len(diff))
     for lo, hi, _, what in REGIONS:

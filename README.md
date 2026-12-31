@@ -74,11 +74,33 @@ If something does not work, open an [issue](https://github.com/pesa1234/usb-hub-
 | `analysis/NOTES.md` | firmware map and findings |
 | `analysis/dis51.py` | 8051 disassembler; the full command is in `analysis/NOTES.md` |
 
-## Credits
+## Credits and sources
 
-The Switch 2 protocol data comes from MIT-licensed projects; the FL7102 code is written from scratch.
+This project would not exist without these two, both MIT-licensed. The FL7102 code is written from scratch, because they target a different chip (VIA VL103), but the protocol data comes from them. Links point to the exact versions used.
 
-- [mkopec/switch2-hub-patcher](https://github.com/mkopec/switch2-hub-patcher) by Michał Kopeć
-- [gabireze/baseus-bs-oh102-switch2-dock](https://github.com/gabireze/baseus-bs-oh102-switch2-dock) by Gabriel de Rezende Gonçalves
+**[mkopec/switch2-hub-patcher](https://github.com/mkopec/switch2-hub-patcher)** by Michał Kopeć, for the Cable Matters 201031-BLK. Source of the protocol data:
+
+| Source file | What was used |
+|---|---|
+| [`asm/identity_pd3.asm`](https://github.com/mkopec/switch2-hub-patcher/blob/0c6e5e6f67e2902dfba4f2e2d7ea9a7eeefbe5af/switch2_hub_patcher/asm/identity_pd3.asm) | identity of the official dock (Discover Identity reply) |
+| [`asm/target_responder.asm`](https://github.com/mkopec/switch2-hub-patcher/blob/0c6e5e6f67e2902dfba4f2e2d7ea9a7eeefbe5af/switch2_hub_patcher/asm/target_responder.asm) | Nintendo commands, their lengths and replies |
+| [`asm/query02.asm`](https://github.com/mkopec/switch2-hub-patcher/blob/0c6e5e6f67e2902dfba4f2e2d7ea9a7eeefbe5af/switch2_hub_patcher/asm/query02.asm) | reply to command 02 |
+| [`asm/versions.asm`](https://github.com/mkopec/switch2-hub-patcher/blob/0c6e5e6f67e2902dfba4f2e2d7ea9a7eeefbe5af/switch2_hub_patcher/asm/versions.asm) | replies to commands 04 and 06 |
+| [`patch_svid.py`](https://github.com/mkopec/switch2-hub-patcher/blob/0c6e5e6f67e2902dfba4f2e2d7ea9a7eeefbe5af/switch2_hub_patcher/patch_svid.py) | announcing SVID 057E next to FF01 |
+| [`patch_power_15v.py`](https://github.com/mkopec/switch2-hub-patcher/blob/0c6e5e6f67e2902dfba4f2e2d7ea9a7eeefbe5af/switch2_hub_patcher/patch_power_15v.py) | the 15 V / 2.8 A offer the console expects |
+
+**[gabireze/baseus-bs-oh102-switch2-dock](https://github.com/gabireze/baseus-bs-oh102-switch2-dock)** by Gabriel de Rezende Gonçalves, for the Baseus BS-OH102. Used to compare results and understand failed connections:
+
+| Source file | What was used |
+|---|---|
+| [`baseus_v7_sf_hpd2.asm`](https://github.com/gabireze/baseus-bs-oh102-switch2-dock/blob/f37ecdc041be925b962ed17a2cd96c72f1315f59/firmware/vl103_138_81_2_38/baseus_v7_sf_hpd2.asm) | second implementation, to compare commands and replies |
+| [`docs/01`](https://github.com/gabireze/baseus-bs-oh102-switch2-dock/blob/f37ecdc041be925b962ed17a2cd96c72f1315f59/docs/01-physical-validation-campaign.md) | real tests on a Switch 2, including the failed ones |
+| [`docs/02`](https://github.com/gabireze/baseus-bs-oh102-switch2-dock/blob/f37ecdc041be925b962ed17a2cd96c72f1315f59/docs/02-root-causes-and-architecture.md) | why the console rejects a hub that attaches as sink, and the TV detection (HPD) values |
+
+The register sequence used to write the chip was learned from the `fresco_pd` plugin of [fwupd](https://github.com/fwupd/fwupd/tree/2.0.20/plugins/fresco-pd).
+
+## License
+
+[MIT](LICENSE). The copyright notices of the two projects above are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The license does not cover the UGREEN / Fresco Logic firmware, which is not included.
 
 Independent project, not affiliated with Nintendo, UGREEN or Fresco Logic.

@@ -37,7 +37,9 @@ Rejected: 2A8A sets 42F2 bit1 and schedules a hard reset after 1028 ms (2F26, r4
 Accepted: the stock code does NOT make the console ask for the identity again, so it keeps 1D5C:7102.
 The patch records that the generic identity was given as sink (42F2 bit6, unused in stock) and, once the
 console is detected, schedules the same hard reset, only once.
-Precedent: Baseus BS-OH102 (github.com/gabireze/baseus-bs-oh102-switch2-dock, docs/01 and 02): about 4 in 5 attaches failed.
+Precedent: on the Baseus BS-OH102 about 4 in 5 attaches failed before the fix, see
+[docs/01](https://github.com/gabireze/baseus-bs-oh102-switch2-dock/blob/f37ecdc041be925b962ed17a2cd96c72f1315f59/docs/01-physical-validation-campaign.md) and
+[docs/02](https://github.com/gabireze/baseus-bs-oh102-switch2-dock/blob/f37ecdc041be925b962ed17a2cd96c72f1315f59/docs/02-root-causes-and-architecture.md), root cause #1.
 Unknown: which role the hardware prefers (700E = 1C, written by 392E when the charger is ready).
 
 ## HPD

@@ -1,7 +1,13 @@
 ; UGREEN CM418 (Fresco Logic FL7102, firmware 7.99.38.18) -> Switch 2 dock.
 ; Replaces the Switch 1 dock support already present in the stock firmware.
-; Protocol data (identity, commands, replies) from the MIT-licensed project
-; github.com/mkopec/switch2-hub-patcher; the code is written for this chip.
+; The code is written for this chip. The protocol data comes from two MIT-licensed
+; projects (see THIRD_PARTY_NOTICES.md):
+;  - github.com/mkopec/switch2-hub-patcher, commit 0c6e5e6, in switch2_hub_patcher/:
+;    asm/identity_pd3.asm, asm/target_responder.asm, asm/query02.asm,
+;    asm/versions.asm, patch_svid.py, and the 15 V / 2.8 A offer of patch_power_15v.py;
+;  - github.com/gabireze/baseus-bs-oh102-switch2-dock, commit f37ecdc:
+;    firmware/vl103_138_81_2_38/baseus_v7_sf_hpd2.asm, used to compare the command
+;    set, and docs/02-root-causes-and-architecture.md for the attach problem.
 ;
 ; Rules followed:
 ;  - no changes to boot code, USB billboard or configuration;
@@ -138,15 +144,16 @@ i_gen:                          ; generic identity given while the hub is a sink
 i_ret:
         ret
 
-data:
+data:                           ; identity: mkopec identity_pd3.asm
         .db     0x7e,0x05,0x60,0x54     ; 0  ID header 5460057E
 d_zero:
         .db     0x00,0x00,0x00,0x00     ; 4  Cert Stat
         .db     0x00,0x00,0x62,0x20     ; 8  Product 20620000
         .db     0x31,0x00,0x00,0x65     ; 12 UFP 65000031
         .db     0x00,0x00,0x00,0x00     ; 16
-d_01:   .db     0x03,0x05,0x01,0x03     ; 03010503
-d_02:   .db     0x6e,0x00,0x03,0x00     ; 0003006E
+d_01:   .db     0x03,0x05,0x01,0x03     ; 03010503  (target_responder.asm)
+d_02:   .db     0x6e,0x00,0x03,0x00     ; 0003006E  (query02.asm)
+; replies to 04 and 06: mkopec versions.asm
 d_04:   .db     0xda,0x07,0x01,0x33,0x61,0x6d,0x01,0x06
         .db     0xda,0x07,0x01,0x33,0x61,0x6d,0x01,0x06
 d_06:   .db     0xda,0x07,0x01,0x33,0x68,0x6d,0x01,0x06
@@ -321,6 +328,7 @@ t_done:
         ret
 
 ; command (bit7 = 01xx), request objects<<4 | reply objects, payload
+; command set and lengths: mkopec target_responder.asm
 cmds:
         .db     0x20,0x23,d_zero-data
         .db     0x01,0x23,d_01-data
