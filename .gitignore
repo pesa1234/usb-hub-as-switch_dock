@@ -1,0 +1,14 @@
+# Proprietary firmware (UGREEN / Fresco Logic): dumps, images and disassembly
+*.bin
+*.img
+*.lst
+patch/out/
+
+# Write logs
+*.log
+
+# Reference projects cloned locally
+/switch2-hub-patcher/
+/baseus-bs-oh102-switch2-dock/
+
+__pycache__/
