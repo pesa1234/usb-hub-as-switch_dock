@@ -1,0 +1,84 @@
+# UGREEN CM418 as a Nintendo Switch 2 dock
+
+Firmware patch for the USB-C controller (Fresco Logic **FL7102**) of the **UGREEN CM418** hub. It makes the Switch 2 recognise the hub as a dock and turn on TV output.
+
+> **Status: experimental, but it works here.** Tested on one hub and one console, with the official Switch 2 power adapter: games run on the TV with sound, and the battery level holds while playing. The first connection may need a second try. Repeated connections and sleep/wake are still untested.
+
+| Test | Result |
+|---|---|
+| USB-PD exchange recorded from the official dock, in an emulator | passed |
+| Cross-check with a second emulator (uCsim) | 308 calls, 0 differences |
+| Behaviour with other hosts compared with stock, in an emulator | passed |
+| Verified writer against a simulated chip that loses writes | passed |
+| Installing with fwupd 2.0.20 | **failed**, incomplete write |
+| Restoring the stock firmware with the verified writer | passed: 200 writes, 0 retries |
+| Installing the patch with the verified writer | passed: 483 writes, 0 retries |
+| Switch 2 TV output | works, possibly only on the second connection |
+| Playing on the TV, with sound | works |
+| Power while playing | battery held at 90% (console charge limit set to 90%) |
+| Charging from a lower level, repeated connections, sleep/wake | to be tested |
+
+## Risks
+
+If the new firmware does not start, the hub may become unusable, and there is no known way to recover it over USB. Only do this on a hub you can afford to lose.
+
+- It works **only** with firmware version `7.99.38.18`, customer ID `0x63`. The scripts refuse any other content.
+- The Switch 1 dock mode of the stock firmware is removed.
+- You need a power adapter that supplies 15 V at 2.8 A or more. The Switch 1 adapter (15 V / 2.6 A) is not enough.
+- Keep VRR off on the console.
+- After sleep, the TV may not turn back on right away.
+
+## Usage
+
+You need Linux, Python 3 and SDCC (`sdas8051`, `sdld`; `s51` for the uCsim cross-check).
+The firmware is not included in this repository: you start from a dump of your own hub.
+
+```bash
+sudo python3 dump_fl7102.py            # reads the hub twice, writes nothing to it
+python3 patch/build.py                 # creates the files in patch/out/
+python3 patch/test_patch.py            # patch tests in the emulator
+python3 patch/crosscheck_ucsim.py      # cross-check with uCsim
+python3 patch/test_writer.py           # writer tests
+
+sudo bash write_hub.sh check           # tells which firmware is in the hub
+sudo bash write_hub.sh patch           # installs the patch
+sudo bash write_hub.sh stock           # restores the stock firmware
+```
+
+Keep a copy of `cm418-stock-1.bin` somewhere safe: it is the only way back to the stock firmware.
+
+`write_hub.sh` reads the hub before and after every write and compares every byte.
+
+**Do not write the patch with fwupd.** It does not read back what it writes, and on this hub it left the firmware half written. If a write is interrupted, do not unplug the hub and run the script again: the writer leaves fwupd's safe boot mode active, which is meant to keep USB alive. Recovery after an interruption has only been tested in simulation.
+
+### Connecting the console
+
+1. Turn off VRR on the console.
+2. Connect the TV and then the power adapter to the hub.
+3. With the console awake and unlocked, connect the hub to its **bottom** USB-C port.
+4. If the TV stays black after 15 seconds, unplug the hub from the console, wait 10 seconds and try again.
+
+If something does not work, open an [issue](https://github.com/pesa1234/usb-hub-as-switch_dock/issues) with the script output, your power adapter ratings and the console system version. Do not attach firmware dumps: they are proprietary.
+
+## Contents
+
+| File | Purpose |
+|---|---|
+| `dump_fl7102.py` | read-only firmware dump |
+| `write_hub.sh` | installs, restores and checks the firmware |
+| `write_fl7102.py`, `patch/test_writer.py` | verified writer and its tests |
+| `patch/cm418_sw2.asm` | patch source (8051) |
+| `patch/build.py` | checks the dump, assembles and creates the files |
+| `patch/emu51.py`, `patch/test_patch.py` | emulator and patch tests |
+| `patch/crosscheck_ucsim.py` | cross-check with uCsim |
+| `analysis/NOTES.md` | firmware map and findings |
+| `analysis/dis51.py` | 8051 disassembler; the full command is in `analysis/NOTES.md` |
+
+## Credits
+
+The Switch 2 protocol data comes from MIT-licensed projects; the FL7102 code is written from scratch.
+
+- [mkopec/switch2-hub-patcher](https://github.com/mkopec/switch2-hub-patcher) by Michał Kopeć
+- [gabireze/baseus-bs-oh102-switch2-dock](https://github.com/gabireze/baseus-bs-oh102-switch2-dock) by Gabriel de Rezende Gonçalves
+
+Independent project, not affiliated with Nintendo, UGREEN or Fresco Logic.
