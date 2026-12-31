@@ -60,6 +60,33 @@ Keep a copy of `cm418-stock-1.bin` somewhere safe: it is the only way back to th
 
 If something does not work, open an [issue](https://github.com/pesa1234/usb-hub-as-switch_dock/issues) with the script output, your power adapter ratings and the console system version. Do not attach firmware dumps: they are proprietary.
 
+## Other hubs with the same chip
+
+These hubs also use, or appear to use, the FL7102. **Only the CM418 has been tested. Do not install this patch on the others:** each model has its own firmware and would need its own version of the patch. The scripts refuse any firmware they do not know.
+
+| Hub | Evidence for the FL7102 | Switch 2 |
+|---|---|---|
+| UGREEN CM418 (item 10919) | [teardown](https://www.163.com/dy/article/HOIKMKCP0511AJLQ.html) and our own hub | works with the patch |
+| UGREEN CM260 (HDMI, VGA, DP) | [teardown round-up](https://news.qq.com/rain/a/20240311A084YI00) | untested |
+| UGREEN 4-port hub with SD reader and Ethernet (model code not given) | [teardown round-up](https://news.qq.com/rain/a/20240311A084YI00) | untested |
+| X-STATION CBDC05 (charger, dock and SSD) | [teardown](https://news.qq.com/rain/a/20230303A02Y8T00) | untested |
+| Baseus UCN3266 | [teardown](https://www.chongdiantou.com/archives/31676.html), seen only as a search excerpt | untested |
+| BlitzWolf BW-TH8 | [teardown](https://www.elektroda.pl/rtvforum/topic3816932.html), seen only as a search excerpt | untested |
+| i-tec dock for three displays (model not given) | [USB ID only](https://github.com/Zenovs/zenOS/blob/HEAD/docs/module/dock.md) | untested |
+
+The brand is not enough to tell: other UGREEN "5-in-1" and "9-in-1" hubs use different chips. The same model may also ship with a different firmware version.
+
+### Have one of these? Please report it
+
+Connect only that hub to a Linux PC and run these two commands. They do not write anything to the hub:
+
+```bash
+lsusb -d 1d5c:7102                       # no output: the FL7102 was not found
+sudo python3 dump_fl7102.py my-hub       # prints the firmware version and SHA-256
+```
+
+Then open an [issue](https://github.com/pesa1234/usb-hub-as-switch_dock/issues) with the hub model, the output of both commands, and what happens when you connect it to a Switch 2. Reports from other CM418 owners are just as useful. Do not attach the dump files: they contain proprietary firmware.
+
 ## Contents
 
 | File | Purpose |
