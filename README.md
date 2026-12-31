@@ -27,6 +27,7 @@ If the new firmware does not start, the hub may become unusable, and there is no
 - You need a power adapter that supplies 15 V at 2.8 A or more. The Switch 1 adapter (15 V / 2.6 A) is not enough.
 - Keep VRR off on the console.
 - After sleep, the TV may not turn back on right away.
+- **A console ban cannot be ruled out.** The patched hub identifies itself to the console as the official dock. The title of a [GBAtemp thread](https://gbatemp.net/threads/be-careful-with-third-party-cables-friend-was-just-banned-for-using-a-usb-c-to-hdmi-cable-it-was-flashed-with-a-custom-fw-to-work-with-the-switch-2.673022/) says that a friend of the author was banned for using a USB-C to HDMI cable flashed with custom firmware for the Switch 2. This is a single, unverified report: we could not open the thread, and we found no other case linked to a dock or cable. In 2025 Nintendo said it does not intend to block ["legal" third-party docks](https://mynintendonews.com/2025/11/14/nintendo-says-it-has-no-intention-of-blocking-legal-third-party-switch-2-docks/), without explaining what that covers. If losing online services on your console is not acceptable, use the official dock.
 
 ## Usage
 
@@ -59,6 +60,31 @@ Keep a copy of `cm418-stock-1.bin` somewhere safe: it is the only way back to th
 4. If the TV stays black after 15 seconds, unplug the hub from the console, wait 10 seconds and try again.
 
 If something does not work, open an [issue](https://github.com/pesa1234/usb-hub-as-switch_dock/issues) with the script output, your power adapter ratings and the console system version. Do not attach firmware dumps: they are proprietary.
+
+## Comparison with adapters sold for the Switch 2
+
+We compared the patch with the public firmware updates of adapters sold as Switch 2 compatible. They use a different family of chips, made by ASL:
+
+| Chip | Firmware | Source |
+|---|---|---|
+| CS5366AN | V00.00.7E.01 | [GuileKeys](https://www.amazon.it/dp/B0FDZBYMQ8) |
+| CS5366BX | V00.00.23.02 | [GuileKeys](https://www.amazon.it/dp/B0FDZBYMQ8) |
+| CS5366BX (nearly the same file: 7 bytes differ) | V00.00.23.01 | [Jemdo](https://support.jemdogame.com/en/support/firmware_update_dock_20251112) |
+| CS5466AN | V10.00.75.04 | [JSAUX](https://jsaux.com/pages/dock-adapter-for-switch-2-firmware-upgrade-tutorial-en) |
+
+All four contain the same table of replies to the Nintendo commands (`057E0001`). Of its 11 commands, 9 get exactly the same reply from this patch:
+
+| Item | ASL firmware | This patch |
+|---|---|---|
+| Commands 01, 06, 20, 23, 29, 41, 44, 49, 51 | same | same |
+| Command 02 | `0003005F` | `0003006E`, the newer value, [reported as required from system 23.0](https://github.com/gabireze/baseus-bs-oh102-switch2-dock/blob/f37ecdc041be925b962ed17a2cd96c72f1315f59/docs/02-root-causes-and-architecture.md) |
+| Command 04 | same data, but the reply repeats command 06 | the reply repeats command 04, as in mkopec's project |
+| Command 0131 | not in the table | answered, as in mkopec's project |
+| Identity (`057E:2062`) | `6C00057E 00000000 20620001 0000003B` | `5460057E 00000000 20620000 65000031 00000000`, recorded from the official dock by mkopec |
+| Order of the SVIDs | 057E, FF01 | FF01, 057E, as in mkopec's project |
+| 15 V offer | 2.60 A value found in the data, use not traced | 2.80 A |
+
+This is static analysis only: we did not run these firmware files, and they are not included here. DisplayPort modes, HDR and timing were not compared. **Do not install these files on the CM418, or this patch on those adapters.**
 
 ## Other hubs with the same chip
 
