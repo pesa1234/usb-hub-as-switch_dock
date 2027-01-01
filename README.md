@@ -2,7 +2,7 @@
 
 Firmware patch for the USB-C controller (Fresco Logic **FL7102**) of the **UGREEN CM418** hub. It makes the Switch 2 recognise the hub as a dock and turn on TV output.
 
-> **Status: experimental, but it works here.** Tested on one hub and one console, with the official Switch 2 power adapter: games run on the TV with sound, and the battery level holds while playing. The first connection may need a second try. Repeated connections and sleep/wake are still untested.
+> **Status: experimental, but it works here.** Tested on one hub and one console, with the official Switch 2 power adapter: games run on the TV with sound, and the battery level holds while playing. On the first day the picture came up only on the second try. On the second day it came up on the first try, and waking from sleep and a different display also worked: 4K at 60 Hz on the TV, 1920x1080 at 120 Hz on a monitor. Charging from a low battery level and many connections in a row are still untested.
 
 | Test | Result |
 |---|---|
@@ -13,10 +13,14 @@ Firmware patch for the USB-C controller (Fresco Logic **FL7102**) of the **UGREE
 | Installing with fwupd 2.0.20 | **failed**, incomplete write |
 | Restoring the stock firmware with the verified writer | passed: 200 writes, 0 retries |
 | Installing the patch with the verified writer | passed: 483 writes, 0 retries |
-| Switch 2 TV output | works, possibly only on the second connection |
+| Switch 2 TV output | works: second try on the first day, first try on the second day |
 | Playing on the TV, with sound | works |
 | Power while playing | battery held at 90% (console charge limit set to 90%) |
-| Charging from a lower level, repeated connections, sleep/wake | to be tested |
+| Waking from sleep | works |
+| Picture on the TV | 4K at 60 Hz |
+| A different display (a monitor instead of the TV) | works, 1920x1080 at 120 Hz |
+| VRR enabled on the console | no visible difference, no problems seen |
+| Charging from a lower level, many connections in a row | to be tested |
 
 ## Risks
 
@@ -25,8 +29,8 @@ If the new firmware does not start, the hub may become unusable, and there is no
 - It works **only** with firmware version `7.99.38.18`, customer ID `0x63`. The scripts refuse any other content.
 - The Switch 1 dock mode of the stock firmware is removed.
 - You need a power adapter that supplies 15 V at 2.8 A or more. The Switch 1 adapter (15 V / 2.6 A) is not enough.
-- Keep VRR off on the console.
-- After sleep, the TV may not turn back on right away.
+- VRR is not known to work. The console offers it because the hub looks like the official dock. Enabling it made no visible difference here and caused no problems, but whether it is really active was not measured. Turn it off if the picture misbehaves.
+- After sleep, the TV may not always turn back on right away. Waking worked in the tests done so far, but those are few.
 - **A console ban cannot be ruled out.** The patched hub identifies itself to the console as the official dock. The title of a [GBAtemp thread](https://gbatemp.net/threads/be-careful-with-third-party-cables-friend-was-just-banned-for-using-a-usb-c-to-hdmi-cable-it-was-flashed-with-a-custom-fw-to-work-with-the-switch-2.673022/) says that a friend of the author was banned for using a USB-C to HDMI cable flashed with custom firmware for the Switch 2. This is a single, unverified report: we could not open the thread, and we found no other case linked to a dock or cable. In 2025 Nintendo said it does not intend to block ["legal" third-party docks](https://mynintendonews.com/2025/11/14/nintendo-says-it-has-no-intention-of-blocking-legal-third-party-switch-2-docks/), without explaining what that covers. If losing online services on your console is not acceptable, use the official dock.
 
 ## Usage
@@ -54,7 +58,7 @@ Keep a copy of `cm418-stock-1.bin` somewhere safe: it is the only way back to th
 
 ### Connecting the console
 
-1. Turn off VRR on the console.
+1. Optional: turn off VRR on the console (see [Risks](#risks)).
 2. Connect the TV and then the power adapter to the hub.
 3. With the console awake and unlocked, connect the hub to its **bottom** USB-C port.
 4. If the TV stays black after 15 seconds, unplug the hub from the console, wait 10 seconds and try again.
